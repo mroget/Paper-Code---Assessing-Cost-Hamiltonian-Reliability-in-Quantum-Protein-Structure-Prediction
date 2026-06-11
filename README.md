@@ -1,6 +1,6 @@
 # Code for the paper "A study on the relevance of the cost function in quantum protein structure prediction" 
 
-**Authors:** Mathieu Roget, Cédric Damour, Jingbo Wang and Frederic Cadet
+**Authors:** Mathieu Roget, Cedric Damour, Jingbo Wang and Frederic Cadet
 
 **Article link:**
 
@@ -51,3 +51,4 @@ In this work, the rank correlation coefficient is estimated for large instances 
 uv run mc-validation.py -v
 ```
 
+![mc-validation](mc-validation.png)
