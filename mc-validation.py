@@ -20,6 +20,8 @@ parser = argparse.ArgumentParser(
 
 parser.add_argument('--database', default="./database.db", help=
     "The path toward the sqlite database.")
+parser.add_argument('--pdbid', default=None, help=
+    "A [pdbid][chain] to perform the validation on a specific entry of the database.")
 parser.add_argument('--cost', type=str, default="CE", help=
     "The name of the cost function (as defined in the database).")
 parser.add_argument('--n', type=int, default=100, help=
@@ -94,17 +96,22 @@ def calculate_corr(id_, seq, gt, lua):
     return corr
 
 def calculate(id_, seq, gt, lua):
-	log(f"length {len(seq)}")
-	c = list(paramap(lambda i:calculate_corr(id_,seq,gt,lua), list(range(args.n))))
-	#c = [calculate_corr(id_,seq,gt,lua) for i in range(1000)]
-	return [len(seq), np.quantile(c, 0.975) - np.quantile(c, 0.025)]
+    log(f"length {len(seq)}")
+    c = list(paramap(lambda i:calculate_corr(id_,seq,gt,lua), list(range(args.n))))
+    #c = [calculate_corr(id_,seq,gt,lua) for i in range(1000)]
+    return [len(seq), np.quantile(c, 0.975) - np.quantile(c, 0.025)]
 
 
 def main():
     log("Loading proteins' data ...", end=" ")
-    rows = get_dataset("""SELECT PDB.id, sequence, coords 
-    FROM PDB INNER JOIN CalphaCoords
-    ON PDB.id = CalphaCoords.id""")
+    if type(args.pdbid) == type(None):
+        rows = get_dataset("""SELECT PDB.id, sequence, coords 
+        FROM PDB INNER JOIN CalphaCoords
+        ON PDB.id = CalphaCoords.id""")
+    else:
+        rows = get_dataset("""SELECT PDB.id, sequence, coords 
+        FROM PDB INNER JOIN CalphaCoords
+        ON PDB.id = CalphaCoords.id AND PDB.id == {}""".format(args.pdbid))
     log(f"done !")
     np.random.shuffle(rows)
     seq = []
@@ -113,6 +120,8 @@ def main():
         if len(i[1]) not in seq and len(i[1]) > 15:
             seq.append(len(i[1]))
             x.append(i)
+    x.sort(key=lambda x:len(x[1]))
+    log("Instances selected: {}".format(", ".join([i[0] for i in x])))
     log("Calculating statistics ...")
     l = np.array(list(map(lambda x:calculate(*x, cost), x)))
     log("done !")
