@@ -1,8 +1,8 @@
-# Code for the paper "A study on the relevance of the cost function in quantum protein structure prediction" 
+# Code for the paper "Assessing Cost Hamiltonian Reliability in Quantum Protein Structure Prediction" 
 
-**Authors:** Mathieu Roget, Cedric Damour, Jingbo Wang and Frederic Cadet
+**Authors:** Mathieu Roget, Cedric Damour, Frederic Cadet and Jingbo Wang
 
-**Article link:**
+**Article link:** TBA
 
 ## 1. Database
 
